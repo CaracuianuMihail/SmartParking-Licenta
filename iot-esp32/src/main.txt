@@ -1,0 +1,123 @@
+#include <Arduino.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <ESP32Servo.h>
+
+#define TRIG 14
+#define ECHO 26
+#define SERVO_PIN 33
+
+const char* WIFI_SSID = "MyPublicWiFi";
+const char* WIFI_PASS = "PAROLA_TA";
+const char* SERVER = "http://192.168.5.1:5000";
+
+Servo gate;
+int servoAngle = 0;
+
+float readDistanceCm() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  long duration = pulseIn(ECHO, HIGH, 30000); // 30ms timeout ~ 5m
+  if (duration == 0) return -1;
+
+  return duration * 0.0343f / 2.0f;
+}
+
+int fetchCommandOpen() {
+  HTTPClient http;
+  http.begin(String(SERVER) + "/command");
+  int code = http.GET();
+  if (code != 200) {
+    http.end();
+    return -1;
+  }
+  String payload = http.getString();
+  http.end();
+
+  // payload: {"open":0} sau {"open":1}
+  if (payload.indexOf("\"open\":1") != -1) return 1;
+  return 0;
+}
+
+void sendTelemetry(float distanceCm, bool occupied, int angle) {
+  HTTPClient http;
+  http.begin(String(SERVER) + "/telemetry");
+  http.addHeader("Content-Type", "application/json");
+
+  // JSON simplu
+  String body = "{";
+  body += "\"spotId\":1,";
+  body += "\"distanceCm\":" + String(distanceCm, 1) + ",";
+  body += "\"occupied\":" + String(occupied ? "true" : "false") + ",";
+  body += "\"servoAngle\":" + String(angle) + ",";
+  body += "\"ts\":" + String(millis());
+  body += "}";
+
+  int code = http.POST(body);
+  String resp = http.getString();
+  http.end();
+
+  Serial.print("POST /telemetry code=");
+  Serial.print(code);
+  Serial.print(" body=");
+  Serial.println(body);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  gate.attach(SERVO_PIN);
+  gate.write(0);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+
+  Serial.print("Conectare WiFi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\n✅ WiFi conectat!");
+  Serial.print("ESP IP: ");
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+  // 1) citim distanța
+  float d = readDistanceCm();
+
+  // 2) stabilim „ocupat” (ex: sub 15 cm)
+  bool occupied = (d > 0 && d < 15.0f);
+
+  // 3) luăm comanda de la server (optional)
+  int cmd = fetchCommandOpen(); // 1=open, 0=close, -1=fail
+
+  // 4) stabilim unghiul servo (ex: dacă cmd=1 sau dacă ocupat)
+  // Poți schimba logica după cum vrei
+  if (cmd == 1) servoAngle = 90;
+  else if (cmd == 0) servoAngle = 0;
+  // dacă cmd=-1, păstrăm unghiul curent
+
+  gate.write(servoAngle);
+
+  // 5) trimitem la server distanța + ocupat + servoAngle
+  sendTelemetry(d, occupied, servoAngle);
+
+  // 6) afișăm local
+  Serial.print("d=");
+  Serial.print(d);
+  Serial.print("cm occupied=");
+  Serial.print(occupied);
+  Serial.print(" servo=");
+  Serial.println(servoAngle);
+
+  delay(1000);
+}

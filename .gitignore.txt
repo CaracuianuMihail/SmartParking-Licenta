@@ -1,0 +1,23 @@
+# ===== Flutter / Android =====
+build/
+.idea/
+.dart_tool/
+*.iml
+
+# ===== Python =====
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.env
+
+# ===== ESP32 / PlatformIO =====
+.pio/
+
+# ===== IDE =====
+.vscode/
+
+# ===== General =====
+.DS_Store
+Thumbs.db
+*.log
