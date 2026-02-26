@@ -1,4 +1,4 @@
-# licenta_01
+# aplicatie_android
 
 A new Flutter project.
 
