@@ -25,7 +25,7 @@ class _SplashPageState extends State<SplashPage> {
     return Scaffold(
       body: Stack(
         children: [
-          /// Gradient pe tot ecranul
+
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -36,13 +36,12 @@ class _SplashPageState extends State<SplashPage> {
             ),
           ),
 
-          /// Silueta orasului jos (optional, dar arata ca in Figma)
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
             child: SizedBox(
-              height: 220, // schimbă 180-280 până arată cum vrei
+              height: 220,
               child: Opacity(
                 opacity: 0.18,
                 child: Image.asset(
@@ -54,12 +53,10 @@ class _SplashPageState extends State<SplashPage> {
             ),
           ),
 
-          /// Continut centrat: icon + text
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                /// Iconita
                 Image.asset(
                   Assets.parksenseIcon,
                   width: 110,
@@ -68,7 +65,6 @@ class _SplashPageState extends State<SplashPage> {
 
                 const SizedBox(height: 18),
 
-                /// Text
                 const Text(
                   'ParkSense',
                   style: TextStyle(

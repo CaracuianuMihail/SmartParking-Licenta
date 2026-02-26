@@ -17,7 +17,7 @@ import 'package:aplicatie_android/features/parking/domain/usecases/get_parking_s
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
-  // externals
+
   sl.registerLazySingleton(() => http.Client());
   sl.registerLazySingleton(() => const FlutterSecureStorage());
   sl.registerLazySingleton(() => TokenStorage(sl<FlutterSecureStorage>()));
@@ -26,10 +26,10 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<AuthRepository>(
         () => AuthRepositoryImpl(sl<AuthRemoteDataSource>(), sl<TokenStorage>()),
   );
-  // usecases
+
   sl.registerLazySingleton(() => LoginUseCase(sl<AuthRepository>()));
   sl.registerLazySingleton(() => RegisterUseCase(sl<AuthRepository>()));
-  // parking
+
   sl.registerLazySingleton(() => ParkingRemoteDataSource(sl()));
   sl.registerLazySingleton<ParkingRepository>(() => ParkingRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetParkingStatusUseCase(sl()));

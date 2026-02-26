@@ -18,7 +18,7 @@ class ParkSenseApp extends StatelessWidget {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
-          darkTheme: AppTheme.dark, // trebuie să existe (vezi pasul 5)
+          darkTheme: AppTheme.dark,
           themeMode: theme.themeMode,
           routerConfig: appRouter,
         );

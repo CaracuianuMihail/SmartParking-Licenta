@@ -270,7 +270,6 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  // ✅ Bottom nav cu navigare
   Widget _bottomNav() {
     return Container(
       height: 62,

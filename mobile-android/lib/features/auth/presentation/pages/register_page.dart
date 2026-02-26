@@ -34,7 +34,6 @@ class _RegisterPageState extends State<RegisterPage> {
     final pass = _passCtrl.text;
     final confirm = _confirmCtrl.text;
 
-    // Validări minime UI
     if (email.isEmpty) {
       _showSnack('Introdu email-ul.');
       return;
@@ -80,7 +79,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return Scaffold(
       body: Stack(
         children: [
-          // Gradient full background
+
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(

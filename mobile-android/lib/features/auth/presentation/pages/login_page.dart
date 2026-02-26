@@ -63,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       body: Stack(
         children: [
-          /// Background gradient
+
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(

@@ -18,7 +18,7 @@ class PaymentPage extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // background gradient
+
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -171,7 +171,6 @@ class PaymentPage extends StatelessWidget {
 
                   const Spacer(),
 
-                  // Bottom nav
                   _BottomNav(
                     active: _Tab.pay,
                     onTap: (tab) {
